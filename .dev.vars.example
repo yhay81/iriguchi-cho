@@ -1,0 +1,2 @@
+# 32文字以上のランダム値へ置き換え、.dev.vars として保存します。
+REPORT_HASH_KEY=replace-with-a-random-local-development-secret

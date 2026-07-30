@@ -1,0 +1,16 @@
+{
+  "name": "入口帖",
+  "short_name": "入口帖",
+  "description": "作品、通販、SNS、配信、仕事の相談先を一枚から案内する公開プロフィール",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f0e8",
+  "theme_color": "#e4572e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
