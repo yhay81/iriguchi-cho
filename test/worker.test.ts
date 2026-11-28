@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import { Miniflare } from "miniflare";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { app, eventNames, scheduled, validProfileInput, type Bindings } from "../src/worker";
 
@@ -121,20 +121,13 @@ const reportProfile = (
     bindings,
   );
 
-beforeEach(async () => {
+beforeAll(async () => {
   miniflare = new Miniflare({
     d1Databases: { DB: "iriguchi-cho-test" },
     modules: true,
     script: "export default { fetch() { return new Response('test') } }",
   });
   const database = await miniflare.getD1Database("DB");
-  const migration = await readFile(migrationPath, "utf8");
-  for (const statement of migration
-    .split(";")
-    .map((part) => part.trim())
-    .filter(Boolean)) {
-    await database.prepare(statement).run();
-  }
   bindings = {
     ASSETS: { fetch: async () => new Response("asset", { status: 200 }) } as unknown as Fetcher,
     DB: database as unknown as D1Database,
@@ -142,7 +135,21 @@ beforeEach(async () => {
   };
 });
 
-afterEach(async () => {
+beforeEach(async () => {
+  const migration = await readFile(migrationPath, "utf8");
+  const statements = [
+    "DROP TABLE IF EXISTS profile_reports",
+    "DROP TABLE IF EXISTS profiles",
+    "DROP TABLE IF EXISTS product_events",
+    ...migration
+      .split(";")
+      .map((part) => part.trim())
+      .filter(Boolean),
+  ];
+  await bindings.DB.batch(statements.map((statement) => bindings.DB.prepare(statement)));
+});
+
+afterAll(async () => {
   await miniflare.dispose();
 });
 
