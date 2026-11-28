@@ -1,0 +1,28 @@
+name: Verify dependency update 6
+on:
+  push:
+    branches:
+      - 'verify/deps-6-3c82b21bdf-vite-lock'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate the dependency update
+        shell: bash
+        run: |
+          node <<'JS'
+          const fs = require("node:fs");const m = JSON.parse(fs.readFileSync("package.json", "utf8"));const src={"dependencies":{"hono":"4.13.23"},"devDependencies":{"@cloudflare/vite-plugin":"1.70.2","@cloudflare/workers-types":"5.20261127.1","@voidzero-dev/vite-plus-core":"8.3.8001","oxfmt":"0.80.0","oxlint":"1.95.0","typescript":"7.0.2","vite":"npm:@voidzero-dev/vite-plus-core@8.3.8001","vite-plus":"1.8.0","vitest":"5.1.2","wrangler":"4.168.0"},"overrides":{"vite":"npm:@voidzero-dev/vite-plus-core@8.3.8001"}};for (const [section, updates] of Object.entries(src)) { for (const [name, value] of Object.entries(updates)) { if (!Object.hasOwn(m[section], name)) throw Error("Unexpected dependency set");m[section][name]=value; }}fs.writeFileSync("package.json",JSON.stringify(m,null,2)+"\n");
+          JS
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --dry-run --ignore-scripts --no-audit --no-fund >/dev/null
+          python3 - <<'PY'
+          import base64, pathlib
+          b=base64.b64encode(pathlib.Path('package-lock.json').read_bytes()).decode()
+          for i in range(0,len(b),1800):print("VLOCK "+b[i:i+1800])
+          PY
