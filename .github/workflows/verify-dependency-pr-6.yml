@@ -21,8 +21,3 @@ jobs:
           JS
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm ci --dry-run --ignore-scripts --no-audit --no-fund >/dev/null
-          python3 - <<'PY'
-          import base64, pathlib
-          b=base64.b64encode(pathlib.Path('package-lock.json').read_bytes()).decode()
-          for i in range(0,len(b),1800):print("VLOCK "+b[i:i+1800])
-          PY
